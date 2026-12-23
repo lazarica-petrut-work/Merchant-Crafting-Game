@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guild &amp; Coin — Shop &amp; Crafting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD Bar -->
+    <header class="hud">
+      <div class="hud-left">
+        <div class="brand">
+          <span class="brand-crest" aria-hidden="true">⚒</span>
+          <div class="brand-text">
+            <h1>Guild &amp; Coin</h1>
+            <span class="brand-sub" id="hud-week-label">Week 1</span>
+          </div>
+        </div>
+        <div class="hud-pill gold-pill" title="Your Gold">
+          <span class="pill-icon">●</span>
+          <span id="hud-gold">150g</span>
+        </div>
+        <div class="hud-pill time-pill" title="Current Day and Hour">
+          <span id="hud-day">Day 1</span>
+          <span class="divider">•</span>
+          <span id="hud-hour">00:00</span>
+          <div class="day-bar" aria-hidden="true">
+            <div class="day-bar-fill" id="day-bar-fill"></div>
+          </div>
+        </div>
+        <div class="hud-pill tax-pill clickable-pill" id="hud-tax-pill" title="Click to view weekly profit &amp; tax breakdown">
+          <span id="hud-rent-due">Bills: 100g</span>
+          <span class="pill-sub" id="hud-days-left">(7d)</span>
+        </div>
+        <div class="hud-pill focus-pill" id="hud-focus-pill" title="Daily Crafting Focus (+100/day, max 300). Spend for Resource Return Rate &amp; quality!">
+          <span class="pill-icon">✦</span>
+          <span id="hud-focus">100/300</span>
+        </div>
+        <button class="hud-pill charter-pill" id="btn-charter" title="Guild Charter Goal (3,000g)">
+          <span>🏆</span>
+          <span id="hud-charter">150 / 3000g</span>
+        </button>
+      </div>
+
+      <div class="hud-right">
+        <button class="btn btn-parchment" id="btn-auction" title="Auction House — Orders &amp; Price History (A)">
+          <span class="btn-icon">⚖</span>
+          <span>Auction</span>
+          <span class="badge-count hidden" id="auction-badge">0</span>
+        </button>
+        <button class="btn btn-parchment" id="btn-ledger" title="Town Ledger &amp; Market Trends (L)">
+          <span class="btn-icon">📜</span>
+          <span>Ledger</span>
+        </button>
+        <button class="btn btn-parchment" id="btn-inventory" title="View your Inventory (B)">
+          <span class="btn-icon">🎒</span>
+          <span>Bag</span>
+          <span class="badge-count" id="bag-count">0</span>
+        </button>
+        <button class="btn btn-gold" id="btn-wait" title="Advance to the next morning (W)">
+          <span>Wait Tomorrow</span>
+        </button>
+        <button class="btn btn-icon-only" id="btn-help" title="How to Play Guide (H)" aria-label="How to Play">
+          ?
+        </button>
+        <button class="btn btn-icon-only" id="btn-sound" title="Toggle Sound Effects" aria-label="Toggle sound">
+          🔊
+        </button>
+        <button class="btn btn-icon-only" id="btn-reset" title="New Game" aria-label="New game">
+          ↺
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Town Map Area -->
+    <main class="map-stage" id="map-stage">
+      <!-- Illustrated SVG Town Background -->
+      <svg class="town-bg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="sunGlow" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#f7edd4" />
+            <stop offset="65%" stop-color="#e3cfa4" />
+            <stop offset="100%" stop-color="#cbb07c" />
+          </radialGradient>
+          <linearGradient id="riverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#7eb3c9" />
+            <stop offset="100%" stop-color="#5a90a8" />
+          </linearGradient>
+          <linearGradient id="hillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#b9c68a" />
+            <stop offset="100%" stop-color="#96a868" />
+          </linearGradient>
+          <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#5a4326" flood-opacity="0.22" />
+          </filter>
+        </defs>
+
+        <!-- Parchment ground -->
+        <rect width="1200" height="700" fill="url(#sunGlow)" />
+
+        <!-- Rolling grassy outskirts -->
+        <ellipse cx="140" cy="110" rx="220" ry="110" fill="url(#hillGrad)" opacity="0.55" />
+        <ellipse cx="1070" cy="100" rx="240" ry="120" fill="url(#hillGrad)" opacity="0.55" />
+        <ellipse cx="1080" cy="640" rx="260" ry="110" fill="url(#hillGrad)" opacity="0.5" />
+        <ellipse cx="120" cy="630" rx="220" ry="100" fill="url(#hillGrad)" opacity="0.45" />
+
+        <!-- Winding river on the right/bottom -->
+        <path d="M 960 -20 C 920 140, 1080 230, 1020 390 C 970 520, 1090 590, 1050 720" fill="none" stroke="url(#riverGrad)" stroke-width="64" stroke-linecap="round" opacity="0.78" />
+        <path d="M 960 -20 C 920 140, 1080 230, 1020 390 C 970 520, 1090 590, 1050 720" fill="none" stroke="#9cd0e3" stroke-width="46" stroke-linecap="round" opacity="0.32" />
+        <path d="M 960 -20 C 920 140, 1080 230, 1020 390 C 970 520, 1090 590, 1050 720" fill="none" stroke="#dcf4fc" stroke-width="6" stroke-dasharray="18 28" opacity="0.58" />
+
+        <!-- Wooden Footbridge over the river -->
+        <g transform="translate(972, 412) rotate(14)" filter="url(#softShadow)">
+          <rect x="0" y="0" width="96" height="36" rx="5" fill="#8b5a2b" stroke="#4a2e14" stroke-width="2.5" />
+          <line x1="12" y1="0" x2="12" y2="36" stroke="#5e3a19" stroke-width="2" />
+          <line x1="24" y1="0" x2="24" y2="36" stroke="#5e3a19" stroke-width="2" />
+          <line x1="36" y1="0" x2="36" y2="36" stroke="#5e3a19" stroke-width="2" />
+          <line x1="48" y1="0" x2="48" y2="36" stroke="#5e3a19" stroke-width="2" />
+          <line x1="60" y1="0" x2="60" y2="36" stroke="#5e3a19" stroke-width="2" />
+          <line x1="72" y1="0" x2="72" y2="36" stroke="#5e3a19" stroke-width="2" />
+          <line x1="84" y1="0" x2="84" y2="36" stroke="#5e3a19" stroke-width="2" />
+          <rect x="-3" y="-4" width="102" height="6" rx="2" fill="#b87f47" stroke="#4a2e14" stroke-width="1.5" />
+          <rect x="-3" y="34" width="102" height="6" rx="2" fill="#b87f47" stroke="#4a2e14" stroke-width="1.5" />
+        </g>
+
+        <!-- Town plaza & cobblestone roads -->
+        <circle cx="600" cy="360" r="112" fill="#d3bd97" stroke="#b09466" stroke-width="4" filter="url(#softShadow)" />
+        <circle cx="600" cy="360" r="92" fill="#e6d6b5" stroke="#c8ae82" stroke-width="2" stroke-dasharray="8 8" />
+        <!-- Central well/fountain with animated ripples -->
+        <circle cx="600" cy="360" r="28" fill="#8f9fa3" stroke="#5c6b70" stroke-width="4" />
+        <circle cx="600" cy="360" r="19" fill="#5da0bd" />
+        <circle class="fountain-ripple" cx="600" cy="360" r="8" fill="none" stroke="#d8f2fc" stroke-width="2" opacity="0.8" />
+        <circle class="fountain-ripple ripple-2" cx="600" cy="360" r="14" fill="none" stroke="#d8f2fc" stroke-width="1.6" opacity="0.55" />
+        <circle cx="600" cy="360" r="5" fill="#b9e9fa" />
+
+        <!-- Decorative market bunting around plaza -->
+        <g opacity="0.72">
+          <path d="M 516 286 Q 600 312 684 286" fill="none" stroke="#7c5434" stroke-width="1.5" />
+          <polygon points="535,293 545,296 538,307" fill="#d45842" />
+          <polygon points="560,298 570,299 564,311" fill="#f5c34a" />
+          <polygon points="586,300 596,300 591,312" fill="#4f7cac" />
+          <polygon points="612,300 622,299 617,311" fill="#439b61" />
+          <polygon points="638,297 648,295 644,307" fill="#d45842" />
+          <polygon points="662,292 672,289 668,302" fill="#f5c34a" />
+        </g>
+
+        <!-- Roads radiating from plaza -->
+        <g stroke="#d5be95" stroke-width="36" stroke-linecap="round" fill="none">
+          <path d="M 600 360 L 600 520" />
+          <path d="M 600 360 L 290 250" />
+          <path d="M 600 360 L 290 480" />
+          <path d="M 600 360 L 890 250" />
+          <path d="M 600 360 L 890 480" />
+          <path d="M 600 360 L 600 135" />
+          <path d="M 290 250 L 145 145" />
+          <path d="M 890 250 L 1065 145" />
+          <path d="M 290 480 L 145 585" />
+          <path d="M 890 480 L 1055 585" />
+        </g>
+        <g stroke="#ecdec2" stroke-width="24" stroke-linecap="round" fill="none" stroke-dasharray="14 14" opacity="0.68">
+          <path d="M 600 360 L 600 520" />
+          <path d="M 600 360 L 290 250" />
+          <path d="M 600 360 L 290 480" />
+          <path d="M 600 360 L 890 250" />
+          <path d="M 600 360 L 890 480" />
+          <path d="M 600 360 L 600 135" />
+        </g>
+
+        <!-- Plaza Lantern Posts (glow at dusk & night) -->
+        <g class="map-lanterns">
+          <circle class="lantern-glow" cx="510" cy="360" r="18" fill="#ffd97d" opacity="0" />
+          <circle cx="510" cy="360" r="5" fill="#4a3423" /><circle class="lantern-core" cx="510" cy="360" r="3" fill="#ffe285" />
+          <circle class="lantern-glow" cx="690" cy="360" r="18" fill="#ffd97d" opacity="0" />
+          <circle cx="690" cy="360" r="5" fill="#4a3423" /><circle class="lantern-core" cx="690" cy="360" r="3" fill="#ffe285" />
+          <circle class="lantern-glow" cx="600" cy="268" r="18" fill="#ffd97d" opacity="0" />
+          <circle cx="600" cy="268" r="5" fill="#4a3423" /><circle class="lantern-core" cx="600" cy="268" r="3" fill="#ffe285" />
+          <circle class="lantern-glow" cx="600" cy="452" r="18" fill="#ffd97d" opacity="0" />
+          <circle cx="600" cy="452" r="5" fill="#4a3423" /><circle class="lantern-core" cx="600" cy="452" r="3" fill="#ffe285" />
+        </g>
+
+        <!-- Decorative trees (layered canopies with seasonal tint class) -->
+        <g class="town-trees" opacity="0.94">
+          <ellipse cx="434" cy="158" rx="22" ry="8" fill="#4d3d28" opacity="0.2" />
+          <circle class="leaf-dark" cx="430" cy="140" r="24" fill="#638748" /><circle class="leaf-light" cx="424" cy="133" r="15" fill="#88ad66" />
+          <circle class="leaf-dark" cx="468" cy="160" r="18" fill="#52753a" /><circle class="leaf-light" cx="463" cy="155" r="10" fill="#779e58" />
+
+          <ellipse cx="758" cy="162" rx="22" ry="8" fill="#4d3d28" opacity="0.2" />
+          <circle class="leaf-dark" cx="755" cy="145" r="22" fill="#638748" /><circle class="leaf-light" cx="749" cy="138" r="14" fill="#88ad66" />
+
+          <ellipse cx="452" cy="614" rx="24" ry="8" fill="#4d3d28" opacity="0.2" />
+          <circle class="leaf-dark" cx="450" cy="595" r="24" fill="#638748" /><circle class="leaf-light" cx="443" cy="587" r="14" fill="#88ad66" />
+
+          <ellipse cx="748" cy="610" rx="26" ry="9" fill="#4d3d28" opacity="0.2" />
+          <circle class="leaf-dark" cx="745" cy="590" r="26" fill="#638748" /><circle class="leaf-light" cx="738" cy="581" r="16" fill="#88ad66" />
+
+          <ellipse cx="196" cy="382" rx="20" ry="7" fill="#4d3d28" opacity="0.2" />
+          <circle class="leaf-dark" cx="195" cy="365" r="20" fill="#638748" /><circle class="leaf-light" cx="189" cy="359" r="12" fill="#88ad66" />
+          <circle class="leaf-dark" cx="170" cy="395" r="15" fill="#52753a" />
+
+          <ellipse cx="966" cy="378" rx="20" ry="7" fill="#4d3d28" opacity="0.2" />
+          <circle class="leaf-dark" cx="965" cy="360" r="20" fill="#638748" /><circle class="leaf-light" cx="959" cy="354" r="12" fill="#88ad66" />
+        </g>
+
+        <!-- Slowly drifting cloud shadows -->
+        <g class="cloud-shadows" opacity="0.08" fill="#3a2c1c">
+          <ellipse cx="260" cy="220" rx="140" ry="44" />
+          <ellipse cx="860" cy="490" rx="160" ry="50" />
+        </g>
+
+        <!-- Compass Rose -->
+        <g transform="translate(1125, 625)" opacity="0.45" fill="#6a4f2c">
+          <circle cx="0" cy="0" r="26" fill="none" stroke="#6a4f2c" stroke-width="2" />
+          <polygon points="0,-24 5,-5 0,0 -5,-5" />
+          <polygon points="0,24 5,5 0,0 -5,5" opacity="0.5" />
+          <polygon points="24,0 5,5 0,0 5,-5" opacity="0.5" />
+          <polygon points="-24,0 -5,5 0,0 -5,-5" opacity="0.5" />
+          <text x="0" y="-29" text-anchor="middle" font-size="11" font-family="Cinzel, serif" font-weight="700">N</text>
+        </g>
+      </svg>
+
+      <!-- Time-of-day lighting tint overlay -->
+      <div class="time-tint" id="time-tint" aria-hidden="true"></div>
+
+      <!-- Seasonal ambient particles (petals / motes / leaves / snow) -->
+      <div class="season-particles" id="season-particles" aria-hidden="true"></div>
+
+      <!-- Natural Disaster Visual Overlay -->
+      <div class="disaster-fx hidden" id="disaster-fx" aria-hidden="true"></div>
+
+      <!-- Floating Natural Disaster Widget -->
+      <div class="disaster-widget hidden" id="disaster-widget" role="status" aria-live="polite"></div>
+
+      <!-- Daily Visitor / Story Encounter Button -->
+      <button class="visitor-fab hidden" id="visitor-fab" title="A visitor is at your shop door!"></button>
+
+      <!-- Top map ribbons (Daily Event + Loan Warning) -->
+      <div class="map-ribbons">
+        <div class="event-ribbon hidden" id="event-ribbon"></div>
+        <div class="loan-ribbon hidden" id="loan-ribbon"></div>
+      </div>
+
+      <!-- Building pins rendered by JS -->
+      <div class="map-nodes" id="map-nodes"></div>
+
+      <!-- Subtle bottom tip bar -->
+      <div class="map-legend">
+        <span><i class="dot dot-demand"></i> High Demand</span>
+        <span><i class="dot dot-bargain"></i> Bargain</span>
+        <span><i class="dot dot-contract"></i> Contract Ready</span>
+        <span><i class="dot dot-lock"></i> Weekly Unlock</span>
+        <span class="legend-keys">Keys: 1–9 • A Auction • B Bag • L Ledger • W Wait</span>
+      </div>
+    </main>
+
+    <!-- Day Transition Curtain -->
+    <div class="day-curtain hidden" id="day-curtain" aria-hidden="true">
+      <div class="day-curtain-card">
+        <div class="day-curtain-title" id="day-curtain-title">Day 2</div>
+        <div class="day-curtain-sub" id="day-curtain-sub">A new morning dawns</div>
+      </div>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div class="modal-backdrop hidden" id="modal-backdrop">
+      <div class="modal-window" id="modal-window" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="modal-icon" id="modal-icon"></span>
+            <div>
+              <h2 id="modal-title">Shop</h2>
+              <p class="modal-subtitle" id="modal-subtitle"></p>
+            </div>
+          </div>
+          <button class="modal-close" id="modal-close" aria-label="Close window">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Floating Profit/Cost Popups & Toasts -->
+    <div id="fx-layer" aria-hidden="true"></div>
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- How to Play Slide-Out Side Drawer -->
+    <aside class="help-drawer" id="help-drawer" aria-label="How to Play Guide" aria-hidden="true">
+      <div class="help-drawer-header">
+        <div>
+          <h2>📖 How to Play</h2>
+          <p class="modal-subtitle">Everything in Guild &amp; Coin</p>
+        </div>
+        <button class="modal-close" id="help-close" aria-label="Close guide">✕</button>
+      </div>
+      <div class="help-drawer-body">
+        <section class="help-section">
+          <h3>🎯 Goal &amp; Core Loop</h3>
+          <p>Build your merchant empire, survive weekly rent &amp; taxes, and earn the <strong>Royal Guild Charter (3,000g)</strong> to win (then continue in Endless Mode).</p>
+          <ul>
+            <li><strong>Buy</strong> cheap raw materials (look for green <strong>Deal</strong> badges).</li>
+            <li><strong>Craft</strong> gear at <strong>Your Workshop</strong> for profit.</li>
+            <li><strong>Sell</strong> at <strong>★ Demand (+30%)</strong> shops, Flash Buyers, or the Auction House.</li>
+            <li><strong>Advance time</strong> naturally by crafting/smelting, or click <strong>Wait Tomorrow</strong>.</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>⚒ 3 Crafting Mini-Games &amp; Quality</h3>
+          <p>Every item gets <strong>harder with each click</strong>! Better timing = higher quality &amp; sell price: <strong>Poor (-20%)</strong>, <strong>Standard (1×)</strong>, <strong>Fine (+20%)</strong>, <strong>Masterwork (+45%)</strong>.</p>
+          <ul>
+            <li><strong>🔨 Metal:</strong> Heat cools faster each strike. Pump <strong>Bellows (F)</strong> to keep it in the golden zone, then <strong>STRIKE! (Space)</strong>.</li>
+            <li><strong>🧵 Cloth:</strong> Needle sweeps faster &amp; green zone shrinks each stitch. Press <strong>Space</strong> inside the green zone!</li>
+            <li><strong>🪡 Leather:</strong> Shrinking ring around <strong>🪡</strong> speeds up each click. Hit <strong>Space</strong> when the ring turns green!</li>
+          </ul>
+          <p><strong>Tools:</strong> Buy &amp; upgrade <em>Hammer, Shears, Awl</em> (Iron → Steel → Masterwork) for bonus RRR &amp; wider sweet-spots. Repair when durability runs low.</p>
+        </section>
+
+        <section class="help-section">
+          <h3>✦ Focus, RRR, Mastery &amp; Enchanting</h3>
+          <ul>
+            <li><strong>Focus:</strong> Regenerates <strong>+100/day</strong> (max 300). Toggle <strong>Use Focus</strong> in Workshop for <strong>+25% RRR</strong>, <strong>-1h craft time</strong>, and easier Masterwork.</li>
+            <li><strong>RRR (Resource Return Rate):</strong> Refunds raw materials randomly when crafting (hard-capped at <strong>50%</strong>). Matches today's <strong>Daily Specialty (+12%)</strong>!</li>
+            <li><strong>Mastery &amp; Journals:</strong> Craft categories level up (Lv. 1–5) for permanent RRR &amp; Focus savings. Full Journals (100%) can be given to any active Specialist for free materials tomorrow!</li>
+            <li><strong>Enchantments (.1/.2/.3):</strong> Buy rare <strong>Arcane Essence</strong> at the Market or Tailor to boost gear value up to <strong>+125%</strong>.</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>🧑‍🔧 Specialists, Mine &amp; Forge</h3>
+          <ul>
+            <li><strong>Specialists:</strong> Hire category workers (paid <strong>7 days in advance</strong>). They only craft their own category at Standard quality. <strong>Auto-craft uses real craft time</strong>, reduced by <strong>Swift (-1h)</strong> &amp; Focus; <strong>Thrifty</strong> cuts 1 primary material.</li>
+            <li><strong>Mine (Week 5) &amp; Forge (Week 6):</strong> Both require <strong>weekly upkeep paid in advance</strong> (Mine 70g/7d, Forge 50g/7d). If unpaid, they close until renewed.</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>⚖ Auction House &amp; Permit</h3>
+          <ul>
+            <li><strong>Merchant's Guild Permit:</strong> Paid weekly in advance (80g, discounted by Guild Rank) to trade on the Auction House. <em>Price History (7d)</em> is always free.</li>
+            <li><strong>Order Book:</strong> Use <strong>Instant Sell / Buy</strong> at Top Bid / Low Ask, or post 3-day orders. Reprice live with <strong>-1g / +1g</strong> without losing your listing fee.</li>
+            <li><strong>Flash Buyers:</strong> 2 daily buyers want specific items — <strong>Sell Now</strong> or <strong>Haggle +15%</strong> (risk they walk!).</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>💰 Bills, Bank &amp; Reputation</h3>
+          <ul>
+            <li><strong>Weekly Bills (Day 7):</strong> Base rent <strong>100g + staff overhead</strong> (25g/specialist + 20g/miner) + <strong>15% tax</strong> on positive profit.</li>
+            <li><strong>The Bank (Week 2):</strong> Credit Rating (Bronze/Silver/Gold), Mine Collateral loans (lower rate, Mine can be surrendered/seized), safe 7-day Bonds, risky Trade Caravans, and Emergency Bailout loans.</li>
+            <li><strong>Reputation Ranks:</strong> Pay bills on time, finish Contracts, fix Disasters, and craft Masterworks to earn lower Auction fees, cheaper Permits, and a 3rd Contract slot!</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>🌸 Seasons, Disasters &amp; Visitors</h3>
+          <ul>
+            <li><strong>Seasons (1 week each):</strong> <em>Spring</em> (Cloth/Thread -10%), <em>Summer</em> (Weapons/Armor +15%), <em>Autumn</em> (raw mats -10%), <em>Winter</em> (Clothes/Boots +25%, Wood +20%, higher disaster risk).</li>
+            <li><strong>Natural Disasters:</strong> Affect prices, extra raw material costs, crafting time, or Mine output. Check the on-screen warning card to see when it ends or <strong>Fix</strong> it early with gold.</li>
+            <li><strong>Daily Visitors:</strong> Click the bobbing portrait in the bottom-left for witty encounters and risk/reward choices!</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h3>⌨ Keyboard Shortcuts</h3>
+          <div class="hotkey-grid">
+            <span><kbd>1</kbd>–<kbd>9</kbd></span><span>Open buildings</span>
+            <span><kbd>A</kbd></span><span>Auction House</span>
+            <span><kbd>B</kbd></span><span>Bag / Inventory</span>
+            <span><kbd>L</kbd></span><span>Town Ledger</span>
+            <span><kbd>H</kbd></span><span>How to Play</span>
+            <span><kbd>W</kbd></span><span>Wait Tomorrow</span>
+            <span><kbd>Space</kbd></span><span>Craft hit / strike</span>
+            <span><kbd>F</kbd></span><span>Pump Bellows (Metal)</span>
+            <span><kbd>Esc</kbd></span><span>Close window / guide</span>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
